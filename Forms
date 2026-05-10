@@ -1,0 +1,38 @@
+import pandas as pd
+
+# Crear el escritor de Excel
+with pd.ExcelWriter('Auditoria_Profesional_ESCA.xlsx', engine='xlsxwriter') as writer:
+    workbook = writer.book
+    
+    # FORMATO 1: MATRIZ DE RIESGOS (Horizontal)
+    df_riesgos = pd.DataFrame(columns=['ID', 'Activo/Proceso', 'Amenaza', 'Probabilidad (1-5)', 'Impacto (1-5)', 'Nivel de Riesgo', 'Mitigación'])
+    df_riesgos.to_excel(writer, sheet_name='Matriz de Riesgos', index=False, startrow=2)
+    ws_r = writer.sheets['Matriz de Riesgos']
+    ws_r.write('A1', 'MATRIZ DE RIESGOS INICIAL - AUDITORÍA ESCA', workbook.add_format({'bold': True, 'font_size': 14}))
+    # Fórmula automática para Riesgo
+    for i in range(4, 15):
+        ws_r.write_formula(f'F{i}', f'=D{i}*E{i}')
+    ws_r.set_landscape()
+
+    # FORMATO 2: CÉDULA DE HALLAZGOS (Vertical)
+    ws_h = workbook.add_worksheet('Cédula de Hallazgos')
+    header_fmt = workbook.add_format({'bold': True, 'bg_color': '#1F4E78', 'font_color': 'white', 'border': 1})
+    ws_h.write('A1', 'CÉDULA DE HALLAZGOS DE AUDITORÍA', workbook.add_format({'bold': True, 'size': 16}))
+    sections = ['ID HALLAZGO', 'TÍTULO', 'CONDICIÓN (Lo que es)', 'CRITERIO (Lo que debe ser)', 'CAUSA', 'EFECTO', 'RECOMENDACIÓN']
+    for row, text in enumerate(sections, 3):
+        ws_h.write(f'A{row}', text, header_fmt)
+        ws_h.write(f'B{row}', '', workbook.add_format({'border': 1}))
+    ws_h.set_column('A:A', 30)
+    ws_h.set_column('B:B', 60)
+
+    # FORMATO 3: CRONOGRAMA DE GANTT
+    df_gantt = pd.DataFrame(columns=['Actividad', 'Responsable', 'Inicio', 'Fin', 'Días', '% Avance'])
+    df_gantt.to_excel(writer, sheet_name='Cronograma Gantt', index=False)
+    ws_g = writer.sheets['Cronograma Gantt']
+    ws_g.set_column('A:A', 40)
+
+    # FORMATO 4: LISTA DE VERIFICACIÓN
+    df_check = pd.DataFrame(columns=['Punto de Control', 'Referencia COBIT/ISO', 'Cumple (S/N)', 'Evidencia Obtenida'])
+    df_check.to_excel(writer, sheet_name='Lista de Verificación', index=False)
+
+print("Archivo 'Auditoria_Profesional_ESCA.xlsx' creado con éxito.")
